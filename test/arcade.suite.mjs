@@ -20,22 +20,39 @@ export function registerArcadeTests(packRoot, pack) {
   const pilotB = nonDefaultHeroes[1] ?? nonDefaultHeroes[0];
   const sampleLoc = pack.locations.order[0];
 
-  const configSource = stripModule(read(`mods/${m.arcade}/config.js`));
+  const override = JSON.parse(read(pack.arcade.overrideFile));
   const decksSource = stripModule(read(`mods/${m.arcade}/decks.js`));
+  const configSource = stripModule(read(`mods/${m.arcade}/config.js`));
   const gameSource = stripModule(read(`mods/${m.arcade}/game.js`));
-  const modelSource = `${configSource}\n${decksSource}\n${gameSource}`;
-  const model = new Function(`${modelSource}\nreturn { DECKS, BUFFS, HEIGHT, WIDTH, STEP_MS, TICK_MS, cyclePayload, deckFor, powerFor, blastCells, placeLine, enemyRoster, trainingFor, normalizeProfile, nextLevel, movePlayer, newGame, placeBomb, tick };`)();
-  const { DECKS, BUFFS, HEIGHT, WIDTH, STEP_MS, cyclePayload, deckFor, powerFor, blastCells, placeLine, enemyRoster, trainingFor, normalizeProfile, nextLevel, movePlayer, newGame, placeBomb, tick } = model;
+  const modelSource = `${decksSource}\n${configSource}\n${gameSource}`;
+  const rawModel = new Function(`${modelSource}\nreturn { DEFAULT_DECKS, DEFAULT_CONFIG, resolveConfig, resolveAsset, resolveActorAtlas, resolvePortrait, configSignature, BUFFS, HEIGHT, WIDTH, STEP_MS, TICK_MS, cyclePayload, deckFor, powerFor, blastCells, placeLine, enemyRoster, trainingFor, normalizeProfile, nextLevel, movePlayer, newGame, placeBomb, tick };`)();
+  const cfg = rawModel.resolveConfig(override);
+  const DECKS = cfg.decks;
+  const BUFFS = cfg.buffs;
+  const { HEIGHT, WIDTH, STEP_MS, blastCells, normalizeProfile } = rawModel;
+  const cyclePayload = (game) => rawModel.cyclePayload(game, cfg);
+  const deckFor = (level) => rawModel.deckFor(level, cfg);
+  const powerFor = (game) => rawModel.powerFor(game, cfg);
+  const placeLine = (game) => rawModel.placeLine(game, cfg);
+  const enemyRoster = (hero, count, level) => rawModel.enemyRoster(hero, count, level, cfg);
+  const trainingFor = (xp) => rawModel.trainingFor(xp, cfg);
+  const nextLevel = (game) => rawModel.nextLevel(game, cfg);
+  const movePlayer = (game, dx, dy) => rawModel.movePlayer(game, dx, dy, cfg);
+  const newGame = (options) => rawModel.newGame(options, cfg);
+  const placeBomb = (game) => rawModel.placeBomb(game, cfg);
+  const tick = (game, delta) => rawModel.tick(game, delta, cfg);
   const sceneSource = stripModule(read(`mods/${m.arcade}/scene.js`));
   const uiSource = stripModule(read(`mods/${m.arcade}/ui.js`));
-  const mainSource = stripModule(read(`mods/${m.arcade}/main.js`)).replace("export default class ArcadeRun", "class ArcadeRun");
+  const mainSource = stripModule(read(`mods/${m.arcade}/main.js`)).replace("export default class BombRun", "class BombRun");
   const { fitTile, walkFrame } = new Function(`${modelSource}\n${sceneSource}\nreturn { fitTile, walkFrame };`)();
 
   function harness({ overlay = false, focus = false, storage = new Map(), checkingRun = false } = {}) {
     const state = {
       storage, writes: 0, reads: 0,
       nodes: [], timers: [], focused: focus, visible: true, closed: [], commands: [], opened: [],
-      ownProps: overlay ? { overlay: "game-overlay" } : { panel: "panel", stack: "panel-body", child: pack.arcade.id },
+      ownProps: overlay
+        ? { overlay: "game-overlay" }
+        : { panel: "panel", stack: "panel-body", child: pack.arcade.id, override: pack.arcade.overrideFile },
       tree: { id: "root", children: [{ id: "panel", hidden: false, children: [{ id: "panel-body", active: pack.arcade.id }] }] },
       cast: { first: pilotA, second: pilotB },
       agents: [
@@ -48,13 +65,22 @@ export function registerArcadeTests(packRoot, pack) {
     const t = new Proxy({}, { get: () => "#abcdef" });
     const cx = {
       notify() {}, stop_propagation() {},
+      spawn() {},
       focus_handle: () => ({ focus() { state.focused = true; }, is_focused: () => state.focused }),
       timer: { every(ms, callback) { state.timers.push({ ms, callback }); } },
     };
     const host = {
       ...ui,
       agents: () => state.agents, spaces: () => [{ id: "space-1", active: true }],
-      shared: (key) => (key === pack.cast.sharedKey ? state.cast : { "space-1": sampleLoc }),
+      appHome: () => packRoot,
+      readTextFile: async () => null,
+      shared: (key) => {
+        if (key === "layout") return pack.layoutName;
+        if (key === "bomb-run.overrides") return { [pack.layoutName]: override };
+        if (key === "bomb-run.override") return null;
+        if (key === pack.cast.sharedKey) return state.cast;
+        return { "space-1": sampleLoc };
+      },
       theme: () => t, checking: () => checkingRun, props: () => state.ownProps,
       settings: () => ({ zoom: 1.2 }), window: () => ({ visible: state.visible }), layout: () => state.tree,
       closeOverlay: (id) => state.closed.push(id), run: (...args) => state.commands.push(args), openOverlay: (args) => state.opened.push(args),
@@ -63,8 +89,8 @@ export function registerArcadeTests(packRoot, pack) {
         setItem: (key, value) => { state.writes++; state.storage.set(key, value); },
       },
     };
-    const ArcadeRun = new Function("host", `const { ${Object.keys(host).join(", ")} } = host;\n${modelSource}\n${sceneSource}\n${uiSource}\n${mainSource}\nreturn ArcadeRun;`)(host);
-    const view = new ArcadeRun();
+    const BombRun = new Function("host", `const { ${Object.keys(host).join(", ")} } = host;\n${modelSource}\n${sceneSource}\n${uiSource}\n${mainSource}\nreturn BombRun;`)(host);
+    const view = new BombRun();
     view.init({}, cx);
     const render = () => { ui.nodes.length = 0; return view.render(); };
     const node = (id) => ui.nodes.find((n) => n.calls.some((call) => call[0] === "id" && call[1] === id));
@@ -82,12 +108,21 @@ export function registerArcadeTests(packRoot, pack) {
     return { state, view, cx, render, node, handler, click, key, advance, advanceMs };
   }
 
-  test(`${pack.arcade.title} mod ships its palette command and layout panel wiring`, () => {
+  test(`${pack.arcade.title} wires standalone bomb-run with layout override and panel props`, () => {
     const metadata = JSON.parse(read(`mods/${m.arcade}/mod.json`));
-    assert.equal(metadata.palette[0].args.name, m.arcade);
+    assert.equal(metadata.palette[0].args.name, "bomb-run");
     const tree = JSON.parse(read(`layouts/${pack.layoutName}.json`));
     const game = tree.children[1].children[1].children[1].children[0].children.find((n) => n.id === pack.arcade.id);
-    assert.deepEqual(game.content.props, { panel: "panel", stack: "panel-body", child: pack.arcade.id });
+    assert.equal(game.content.mod, "bomb-run");
+    assert.deepEqual(game.content.props, {
+      panel: "panel",
+      stack: "panel-body",
+      child: pack.arcade.id,
+      override: pack.arcade.overrideFile,
+    });
+    assert(exists(pack.arcade.overrideFile));
+    assert(exists(pack.arcade.overrideJs));
+    assert.equal(override.artDir, artDir);
   });
 
   test("art is reproducible local pixel geometry, without external images or fonts", () => {
@@ -170,7 +205,7 @@ export function registerArcadeTests(packRoot, pack) {
   test("scene is a pixel deck, not a cockpit photo, emoji bomb or whole-body bob", () => {
     const app = harness();
     app.render();
-    assert(app.state.nodes.some((n) => n.asset?.endsWith(`art/deck-${DECKS[0].id}.svg`)));
+    assert(app.state.nodes.some((n) => n.asset === `${artDir}/deck-${DECKS[0].id}.svg`));
     assert(!app.state.nodes.some((n) => n.asset?.includes(pack.locations.backgroundDir)));
     assert(!app.state.nodes.some((n) => n.calls.some((call) => call[0] === "loop" && call[1] === "top")));
     for (const n of app.state.nodes.filter((item) => item.asset)) assert(exists(n.asset), n.asset);

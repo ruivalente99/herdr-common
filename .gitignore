@@ -2,3 +2,6 @@
 __pycache__/
 *.py[cod]
 node_modules/
+gpui-kit.d.ts
+herdr.d.ts
+jsconfig.json

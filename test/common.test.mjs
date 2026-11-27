@@ -123,11 +123,16 @@ test("syncPack generates all 7 mods cleanly and checkPackSync detects drift and 
     assert.deepEqual(healed.removed, ["mods/sample-systems/fleet.js"]);
     assert.equal((await checkPackSync(dir)).ok, true);
 
-    // Verify package.json and layout JSON were generated cleanly
+    // Verify package.json, layout JSON, standalone bomb-run and tabs override were generated cleanly
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(pkg.name, "herdr-sample");
     const pack = normalizePackConfig(sampleRaw);
-    assert(computePackFiles(pack).files.has("layouts/sample.json"));
+    const computed = computePackFiles(pack).files;
+    assert(computed.has("layouts/sample.json"));
+    assert(computed.has("mods/bomb-run/main.js"));
+    assert(computed.has("mods/bomb-run/sprites/sapper.svg"));
+    assert(computed.has("mods/sample-tabs/bomb-run-override.json"));
+    assert(computed.has("mods/sample-tabs/bomb-run-override.js"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

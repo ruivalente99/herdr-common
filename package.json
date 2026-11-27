@@ -14,7 +14,8 @@
     "./test": "./test/run-pack-tests.mjs"
   },
   "scripts": {
-    "test": "node --test test/common.test.mjs",
+    "test": "node --test test/common.test.mjs test/bomb-run.test.mjs",
+    "build:art": "python3 tools/build-bomb-run-art.py --preview preview.png",
     "sync:all": "node ./bin/herdr-pack.mjs sync --all",
     "check:all": "node ./bin/herdr-pack.mjs check --all",
     "test:all": "node ./bin/herdr-pack.mjs test --all",

@@ -88,7 +88,7 @@ export function normalizePackConfig(raw) {
 
   const arcade = requireObject(raw, "arcade", "pack");
   const arcadeId = requireString(arcade, "id", "pack.arcade");
-  const arcadeModName = arcade.modName ?? `${prefix}-${arcadeId}`;
+  const legacyArcadeModName = arcade.modName ?? `${prefix}-${arcadeId}`;
   const arcadeTitle = requireString(arcade, "title", "pack.arcade");
   const arcadeDecks = requireArray(arcade, "decks", "pack.arcade");
   if (arcadeDecks.length !== 8) {
@@ -115,7 +115,7 @@ export function normalizePackConfig(raw) {
     status: `${prefix}-status`,
     systems: `${prefix}-systems`,
     arena: `${prefix}-arena`,
-    arcade: arcadeModName,
+    arcade: "bomb-run",
     tabs: `${prefix}-tabs`,
   };
 
@@ -196,7 +196,9 @@ export function normalizePackConfig(raw) {
     },
     arcade: {
       id: arcadeId,
-      modName: arcadeModName,
+      modName: "bomb-run",
+      legacyModName: legacyArcadeModName,
+      skinId: legacyArcadeModName,
       title: arcadeTitle,
       modTitle: arcade.modTitle ?? `${name} · ${arcadeTitle}`,
       domPrefix: arcade.domPrefix ?? arcadeId,
@@ -208,7 +210,9 @@ export function normalizePackConfig(raw) {
       paletteWords: requireString(arcade, "paletteWords", "pack.arcade"),
       tabIcon: requireString(arcade, "tabIcon", "pack.arcade"),
       progressKey: arcade.progressKey ?? "pilot-progress",
-      artDir: `mods/${arcadeModName}/art`,
+      artDir: `mods/${mods.tabs}/arcade`,
+      overrideFile: `mods/${mods.tabs}/bomb-run-override.json`,
+      overrideJs: `mods/${mods.tabs}/bomb-run-override.js`,
       artBuilder: arcade.artBuilder ?? `tools/build-${arcadeId}-art.py`,
       hostiles: requireArray(arcade, "hostiles", "pack.arcade"),
       ranks: requireArray(arcade, "ranks", "pack.arcade"),
