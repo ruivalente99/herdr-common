@@ -1,0 +1,26 @@
+{
+  "name": "herdr-common",
+  "version": "1.0.0",
+  "description": "Shared Herdr layout, mod engines, sync CLI, and regression test suite for themed Herdr packs (Doomsday Heroes, Star Wars, Harry Potter, and more).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "herdr-pack": "./bin/herdr-pack.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./schema": "./src/schema.mjs",
+    "./sync": "./src/sync.mjs",
+    "./test": "./test/run-pack-tests.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/common.test.mjs",
+    "sync:all": "node ./bin/herdr-pack.mjs sync --all",
+    "check:all": "node ./bin/herdr-pack.mjs check --all",
+    "test:all": "node ./bin/herdr-pack.mjs test --all",
+    "validate:all": "node ./bin/herdr-pack.mjs validate --all"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
