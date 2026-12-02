@@ -3,7 +3,7 @@
 
 Uses only the Python standard library. Every SVG is deterministic crispEdges pixel geometry
 with zero external images, fonts, or scripts.
-Run: python3 tools/build-bomb-run-art.py [--output mods/bomb-run/art] [--sprites mods/bomb-run/sprites] [--preview preview.png]
+Run: python3 tools/build-bomb-run-art.py [--output bomb-run/mods/bomb-run/art] [--sprites bomb-run/mods/bomb-run/sprites] [--preview bomb-run/preview.png]
 """
 import argparse
 from html import escape
@@ -14,7 +14,7 @@ import struct
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_DIR = ROOT / "mods/bomb-run"
+MOD_DIR = ROOT / "bomb-run/mods/bomb-run"
 ART = MOD_DIR / "art"
 SPRITES = MOD_DIR / "sprites"
 INK = "#11151f"

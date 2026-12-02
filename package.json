@@ -15,8 +15,7 @@
   },
   "scripts": {
     "test": "node --test test/common.test.mjs test/bomb-run.test.mjs test/doom-scroll.test.mjs",
-    "build:art": "python3 tools/build-bomb-run-art.py --preview preview.png && python3 tools/build-doom-scroll-preview.py --output doom-scroll/preview.png",
-    "sync:gallery": "rm -rf doom-scroll/mods/doom-scroll && mkdir -p doom-scroll/mods/doom-scroll && cp -R mods/doom-scroll/. doom-scroll/mods/doom-scroll/",
+    "build:art": "python3 tools/build-bomb-run-art.py --preview bomb-run/preview.png && python3 tools/build-doom-scroll-preview.py --output doom-scroll/preview.png",
     "sync:all": "node ./bin/herdr-pack.mjs sync --all",
     "check:all": "node ./bin/herdr-pack.mjs check --all",
     "test:all": "node ./bin/herdr-pack.mjs test --all",

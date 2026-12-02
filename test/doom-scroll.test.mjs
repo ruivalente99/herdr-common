@@ -10,10 +10,10 @@ import { createUi, makeReader, stripModule } from "./harness.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { read, exists, files } = makeReader(ROOT);
 
-const configSource = stripModule(read("mods/doom-scroll/config.js"));
-const stateSource = stripModule(read("mods/doom-scroll/state.js"));
-const uiSource = stripModule(read("mods/doom-scroll/ui.js"));
-const mainSource = stripModule(read("mods/doom-scroll/main.js"))
+const configSource = stripModule(read("doom-scroll/mods/doom-scroll/config.js"));
+const stateSource = stripModule(read("doom-scroll/mods/doom-scroll/state.js"));
+const uiSource = stripModule(read("doom-scroll/mods/doom-scroll/ui.js"));
+const mainSource = stripModule(read("doom-scroll/mods/doom-scroll/main.js"))
   .replace(/hostWindow/g, "window")
   .replace("export default class DoomScroll", "class DoomScroll");
 
@@ -123,32 +123,33 @@ function makeHarness({
   return { state, view, cx, ui, flush, render };
 }
 
-test("doom-scroll standalone Herdr gallery package meets herdr-mod spec with zero drift", () => {
-  assert(!exists("mods/doom-scroll/RECIPE.md"), "Keep RECIPE.md at package root (doom-scroll/), not inside runtime mods/doom-scroll/");
-  assert(!exists("mods/doom-scroll/preview.png"), "Keep preview.png at package root (doom-scroll/), not inside runtime mods/doom-scroll/");
+test("doom-scroll standalone Herdr gallery package meets herdr-mod spec", () => {
+  assert(!exists("mods"), "Standalone mods live inside bomb-run/ and doom-scroll/, not a root mods/ folder");
+  assert(!exists("doom-scroll/mods/doom-scroll/RECIPE.md"), "Keep RECIPE.md at package root (doom-scroll/), not inside runtime mods/doom-scroll/");
+  assert(!exists("doom-scroll/mods/doom-scroll/preview.png"), "Keep preview.png at package root (doom-scroll/), not inside runtime mods/doom-scroll/");
   assert(!exists("doom-scroll/layouts"), "herdr-mod packages must not contain a layouts/ folder");
 
   for (const rel of [
     "doom-scroll/RECIPE.md",
     "doom-scroll/preview.png",
     "doom-scroll/keys.json",
-    "mods/doom-scroll/mod.json",
-    "mods/doom-scroll/main.js",
-    "mods/doom-scroll/ui.js",
-    "mods/doom-scroll/state.js",
-    "mods/doom-scroll/config.js",
-    "mods/doom-scroll/bridge.js",
-    "mods/doom-scroll/icon.svg",
-    "mods/doom-scroll/icons/volume-on.svg",
-    "mods/doom-scroll/icons/volume-off.svg",
-    "mods/doom-scroll/icons/reload.svg",
-    "mods/doom-scroll/icons/sliders.svg",
-    "mods/doom-scroll/icons/close.svg",
-    "mods/doom-scroll/icons/chevron-up.svg",
-    "mods/doom-scroll/icons/chevron-down.svg",
-    "mods/doom-scroll/icons/chevron-left.svg",
-    "mods/doom-scroll/icons/external.svg",
-    "mods/doom-scroll/native/doom-scroll-host.swift",
+    "doom-scroll/mods/doom-scroll/mod.json",
+    "doom-scroll/mods/doom-scroll/main.js",
+    "doom-scroll/mods/doom-scroll/ui.js",
+    "doom-scroll/mods/doom-scroll/state.js",
+    "doom-scroll/mods/doom-scroll/config.js",
+    "doom-scroll/mods/doom-scroll/bridge.js",
+    "doom-scroll/mods/doom-scroll/icon.svg",
+    "doom-scroll/mods/doom-scroll/icons/volume-on.svg",
+    "doom-scroll/mods/doom-scroll/icons/volume-off.svg",
+    "doom-scroll/mods/doom-scroll/icons/reload.svg",
+    "doom-scroll/mods/doom-scroll/icons/sliders.svg",
+    "doom-scroll/mods/doom-scroll/icons/close.svg",
+    "doom-scroll/mods/doom-scroll/icons/chevron-up.svg",
+    "doom-scroll/mods/doom-scroll/icons/chevron-down.svg",
+    "doom-scroll/mods/doom-scroll/icons/chevron-left.svg",
+    "doom-scroll/mods/doom-scroll/icons/external.svg",
+    "doom-scroll/mods/doom-scroll/native/doom-scroll-host.swift",
   ]) {
     assert(exists(rel), `Missing required doom-scroll file: ${rel}`);
   }
@@ -175,15 +176,7 @@ test("doom-scroll standalone Herdr gallery package meets herdr-mod spec with zer
     rmSync(tmp, { recursive: true, force: true });
   }
 
-  // Gallery mirror doom-scroll/mods/doom-scroll/ stays 100% in sync with mods/doom-scroll/
-  const srcFiles = files("mods/doom-scroll").map((f) => f.slice("mods/doom-scroll/".length));
-  const pkgFiles = files("doom-scroll/mods/doom-scroll").map((f) => f.slice("doom-scroll/mods/doom-scroll/".length));
-  assert.deepEqual(pkgFiles, srcFiles, "Run `npm run sync:gallery` to sync doom-scroll/mods/doom-scroll/ with mods/doom-scroll/");
-  for (const rel of srcFiles) {
-    assert.equal(read(`doom-scroll/mods/doom-scroll/${rel}`), read(`mods/doom-scroll/${rel}`), `Drifted gallery file: ${rel}`);
-  }
-
-  const modJson = JSON.parse(read("mods/doom-scroll/mod.json"));
+  const modJson = JSON.parse(read("doom-scroll/mods/doom-scroll/mod.json"));
   assert.equal(modJson.place, "none");
   assert.equal(modJson.title, "Doom Scroll");
   assert.equal(modJson.palette[0].command, "mod.open");
@@ -191,9 +184,6 @@ test("doom-scroll standalone Herdr gallery package meets herdr-mod spec with zer
 
   const pkgKeys = JSON.parse(read("doom-scroll/keys.json"));
   assert.equal(pkgKeys.global["ctrl-shift-d"], "mod.open:doom-scroll");
-
-  const rootKeys = JSON.parse(read("keys.json"));
-  assert.equal(rootKeys.global["ctrl-shift-d"], "mod.open:doom-scroll");
 });
 
 test("evaluateGate unlocks strictly while a watched agent is working", () => {

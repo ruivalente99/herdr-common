@@ -5,4 +5,4 @@ node_modules/
 gpui-kit.d.ts
 herdr.d.ts
 jsconfig.json
-mods/doom-scroll/bin/
+doom-scroll/mods/doom-scroll/bin/

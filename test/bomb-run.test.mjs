@@ -10,12 +10,12 @@ import { createUi, makeReader, stripModule } from "./harness.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { read, exists, files } = makeReader(ROOT);
 
-const decksSource = stripModule(read("mods/bomb-run/decks.js"));
-const configSource = stripModule(read("mods/bomb-run/config.js"));
-const gameSource = stripModule(read("mods/bomb-run/game.js"));
-const sceneSource = stripModule(read("mods/bomb-run/scene.js"));
-const uiSource = stripModule(read("mods/bomb-run/ui.js"));
-const mainSource = stripModule(read("mods/bomb-run/main.js")).replace("export default class BombRun", "class BombRun");
+const decksSource = stripModule(read("bomb-run/mods/bomb-run/decks.js"));
+const configSource = stripModule(read("bomb-run/mods/bomb-run/config.js"));
+const gameSource = stripModule(read("bomb-run/mods/bomb-run/game.js"));
+const sceneSource = stripModule(read("bomb-run/mods/bomb-run/scene.js"));
+const uiSource = stripModule(read("bomb-run/mods/bomb-run/ui.js"));
+const mainSource = stripModule(read("bomb-run/mods/bomb-run/main.js")).replace("export default class BombRun", "class BombRun");
 const bundleSource = `${decksSource}\n${configSource}\n${gameSource}\n${sceneSource}\n${uiSource}\n${mainSource}`;
 
 const core = new Function(`${decksSource}\n${configSource}\n${gameSource}\nreturn { DEFAULT_DECKS, DEFAULT_CONFIG, resolveConfig, resolveAsset, resolveActorAtlas, resolvePortrait, newGame, powerFor, deckFor, tick, placeBomb, movePlayer };`)();
@@ -91,45 +91,51 @@ function makeHarness({
 
 test("standalone Herdr community mod package structure meets herdr-mod spec", () => {
   assert(!exists("layouts"), "herdr-mod repos must not contain a layouts/ folder");
+  assert(!exists("bomb-run/layouts"), "bomb-run package must not contain a layouts/ folder");
+  assert(!exists("mods"), "Standalone mods live inside bomb-run/ and doom-scroll/, not a root mods/ folder");
+  assert(!exists("RECIPE.md"), "RECIPE.md lives inside each standalone mod folder, not at repo root");
+  assert(!exists("preview.png"), "preview.png lives inside each standalone mod folder, not at repo root");
+  assert(!exists("bomb-run/mods/bomb-run/RECIPE.md"), "Keep RECIPE.md at bomb-run/ root, not inside runtime mods/bomb-run/");
+  assert(!exists("bomb-run/mods/bomb-run/preview.png"), "Keep preview.png at bomb-run/ root, not inside runtime mods/bomb-run/");
   for (const required of [
-    "RECIPE.md",
-    "AGENT.md",
-    "preview.png",
-    "keys.json",
-    "mods/bomb-run/mod.json",
-    "mods/bomb-run/main.js",
-    "mods/bomb-run/game.js",
-    "mods/bomb-run/scene.js",
-    "mods/bomb-run/ui.js",
-    "mods/bomb-run/config.js",
-    "mods/bomb-run/decks.js",
-    "mods/bomb-run/icon.svg",
+    "bomb-run/RECIPE.md",
+    "bomb-run/AGENT.md",
+    "bomb-run/preview.png",
+    "bomb-run/keys.json",
+    "bomb-run/mods/bomb-run/mod.json",
+    "bomb-run/mods/bomb-run/main.js",
+    "bomb-run/mods/bomb-run/game.js",
+    "bomb-run/mods/bomb-run/scene.js",
+    "bomb-run/mods/bomb-run/ui.js",
+    "bomb-run/mods/bomb-run/config.js",
+    "bomb-run/mods/bomb-run/decks.js",
+    "bomb-run/mods/bomb-run/icon.svg",
   ]) {
     assert(exists(required), `Missing required standalone mod file: ${required}`);
   }
-  const modJson = JSON.parse(read("mods/bomb-run/mod.json"));
+  const modJson = JSON.parse(read("bomb-run/mods/bomb-run/mod.json"));
   assert.equal(modJson.place, "none");
   assert.equal(modJson.palette[0].command, "mod.open");
   assert.equal(modJson.palette[0].args.name, "bomb-run");
 
-  const keys = JSON.parse(read("keys.json"));
+  const keys = JSON.parse(read("bomb-run/keys.json"));
   assert.equal(keys.global["ctrl-shift-g"], "mod.open:bomb-run");
 
-  const recipe = read("RECIPE.md");
+  const recipe = read("bomb-run/RECIPE.md");
   for (const heading of ["# Bomb Run", "## What you see", "## How it behaves", "## Built from", "## Watch out", "## Done when"]) {
-    assert(recipe.includes(heading), `RECIPE.md missing section: ${heading}`);
+    assert(recipe.includes(heading), `bomb-run/RECIPE.md missing section: ${heading}`);
   }
   assert(recipe.includes("![Bomb Run](preview.png)"));
 
-  const png = readFileSync(resolve(ROOT, "preview.png"));
+  const png = readFileSync(resolve(ROOT, "bomb-run/preview.png"));
   assert.equal(png.subarray(1, 4).toString(), "PNG");
 });
 
 test("default standalone sprites and art are reproducible pixel geometry with zero missing files", () => {
-  const sprites = files("mods/bomb-run/sprites");
-  const art = files("mods/bomb-run/art");
+  const sprites = files("bomb-run/mods/bomb-run/sprites");
+  const art = files("bomb-run/mods/bomb-run/art");
   assert.equal(sprites.length, 8);
-  assert.equal(files("mods/bomb-run/art/actors").length, 32);
+  assert.equal(files("bomb-run/mods/bomb-run/art/actors").length, 32);
 
   const tmp = mkdtempSync(resolve(tmpdir(), "bomb-run-art-"));
   try {
@@ -142,11 +148,11 @@ test("default standalone sprites and art are reproducible pixel geometry with ze
     ], { encoding: "utf8" });
     assert.equal(res.status, 0, res.stderr);
     for (const rel of sprites) {
-      const name = rel.slice("mods/bomb-run/sprites/".length);
+      const name = rel.slice("bomb-run/mods/bomb-run/sprites/".length);
       assert.equal(readFileSync(resolve(outSprites, name), "utf8"), read(rel), rel);
     }
     for (const rel of art) {
-      const name = rel.slice("mods/bomb-run/art/".length);
+      const name = rel.slice("bomb-run/mods/bomb-run/art/".length);
       assert.equal(readFileSync(resolve(outArt, name), "utf8"), read(rel), rel);
     }
   } finally {
@@ -157,7 +163,7 @@ test("default standalone sprites and art are reproducible pixel geometry with ze
   const app = makeHarness();
   const nodes = app.render();
   for (const node of nodes.filter((n) => n.asset)) {
-    assert(exists(node.asset), `Missing default asset: ${node.asset}`);
+    assert(exists(`bomb-run/${node.asset}`), `Missing default asset: bomb-run/${node.asset}`);
   }
   assert(nodes.some((n) => n.asset === "mods/bomb-run/sprites/sapper.svg"));
   assert(nodes.some((n) => n.asset === "mods/bomb-run/art/deck-reactor.svg"));
