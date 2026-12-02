@@ -21,14 +21,16 @@ export function registerThemeTests(packRoot, pack) {
     assert.deepEqual(readdirSync(resolve(packRoot, "layouts")).filter((p) => p.endsWith(".json")), [`${pack.layoutName}.json`]);
     const layout = json(`layouts/${pack.layoutName}.json`);
     const panel = findLayoutNode(layout, "panel-body");
-    assert.deepEqual(panel.children.map((c) => c.id), ["files", "changes", pack.arcade.id]);
-    assert.deepEqual(panel.children.map((c) => c.title), ["Files", "Changes", pack.arcade.title]);
+    assert.deepEqual(panel.children.map((c) => c.id), ["files", "changes", pack.arcade.id, pack.doomScroll.id]);
+    assert.deepEqual(panel.children.map((c) => c.title), ["Files", "Changes", pack.arcade.title, pack.doomScroll.title]);
     assert.equal(panel.active, "files");
     assert.equal(panel.header, undefined, "Panels open from the top bar like Herdr's Files/Changes");
     assert.equal(findLayoutNode(layout, "tabs").content.mod, m.tabs);
     assert.match(read(`mods/${m.tabs}/main.js`), /panelButton\(childId, TABS_CONFIG\.panelLabel/);
     assert.match(read(`mods/${m.tabs}/main.js`), /enabled\.includes\(childId\)/, "Arcade button must respect the toggle");
+    assert.match(read(`mods/${m.tabs}/main.js`), /panelButton\(doomChildId, TABS_CONFIG\.doomPanelLabel/);
     assert(json(`mods/${m.tabs}/mod.json`).palette.some((entry) => entry.command === `${m.tabs}.${pack.arcade.toggleCommand}`));
+    assert(json(`mods/${m.tabs}/mod.json`).palette.some((entry) => entry.command === `${m.tabs}.${pack.doomScroll.toggleCommand}`));
     assert.deepEqual(layout.theme, { light: pack.themes.light, dark: pack.themes.dark });
     assert(layout.terminal_opacity >= 0.85 && layout.terminal_opacity < 1);
     assert(exists(layout.preview));

@@ -32,7 +32,7 @@ Usage:
   herdr-pack sync     [pack-dir ... | --all]   Sync mods, layout, and install.sh from herdr-common + pack.config.mjs
   herdr-pack check    [pack-dir ... | --all]   Fail if any synced file has drifted from herdr-common + pack.config.mjs
   herdr-pack test     [pack-dir ... | --all]   Run the shared regression test suite for each pack
-  herdr-pack validate [pack-dir ... | --all]   Run \`herdr-app check\` on all 7 mods of each pack`);
+  herdr-pack validate [pack-dir ... | --all]   Run \`herdr-app check\` on all 8 mods of each pack`);
 }
 
 const [command, ...rest] = process.argv.slice(2);

@@ -6,6 +6,7 @@ import { TABS_CONFIG } from "./config.js";
 import { BOMB_RUN_OVERRIDE } from "./bomb-run-override.js";
 
 const arcadeOn = () => shared(TABS_CONFIG.sharedToggleKey) !== false;
+const doomScrollOn = () => Boolean(TABS_CONFIG.doomPanelChildId) && shared(TABS_CONFIG.doomToggleKey) !== false;
 
 function registerBombRunOverride() {
   if (checking() || !TABS_CONFIG.layoutName || !BOMB_RUN_OVERRIDE) return;
@@ -45,11 +46,18 @@ export default class Tabs extends View {
     registerBombRunOverride();
     if (!checking()) cx.spawn(async () => {
       for (;;) {
-        if (await nextCommand() !== TABS_CONFIG.toggleCommand) continue;
-        const on = !arcadeOn();
-        setShared(TABS_CONFIG.sharedToggleKey, on);
-        const root = layout(), panel = find(root, "panel"), body = find(root, "panel-body");
-        if (!on && panel && !panel.hidden && body?.active === TABS_CONFIG.panelChildId) run("layout.hide", { id: "panel" });
+        const cmd = await nextCommand();
+        if (cmd === TABS_CONFIG.toggleCommand) {
+          const on = !arcadeOn();
+          setShared(TABS_CONFIG.sharedToggleKey, on);
+          const root = layout(), panel = find(root, "panel"), body = find(root, "panel-body");
+          if (!on && panel && !panel.hidden && body?.active === TABS_CONFIG.panelChildId) run("layout.hide", { id: "panel" });
+        } else if (TABS_CONFIG.doomToggleCommand && cmd === TABS_CONFIG.doomToggleCommand) {
+          const on = !doomScrollOn();
+          setShared(TABS_CONFIG.doomToggleKey, on);
+          const root = layout(), panel = find(root, "panel"), body = find(root, "panel-body");
+          if (!on && panel && !panel.hidden && body?.active === TABS_CONFIG.doomPanelChildId) run("layout.hide", { id: "panel" });
+        }
       }
     });
     this.pressed = null;
@@ -153,7 +161,12 @@ export default class Tabs extends View {
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const childId = TABS_CONFIG.panelChildId;
-    const enabled = [...(shared("workspace.panels") ?? ["files", "changes"]), ...(arcadeOn() ? [childId] : [])];
+    const doomChildId = TABS_CONFIG.doomPanelChildId;
+    const enabled = [
+      ...(shared("workspace.panels") ?? ["files", "changes"]),
+      ...(arcadeOn() ? [childId] : []),
+      ...(doomScrollOn() ? [doomChildId] : []),
+    ];
     this.syncPanel(space, panel, body, enabled);
     const panelButton = (id, text, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
@@ -175,6 +188,7 @@ export default class Tabs extends View {
       .when(enabled.includes("files"), (el) => el.child(panelButton("files", "Files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), (el) => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
       .when(enabled.includes(childId), (el) => el.child(panelButton(childId, TABS_CONFIG.panelLabel, TABS_CONFIG.panelIcon)))
+      .when(doomChildId && enabled.includes(doomChildId), (el) => el.child(panelButton(doomChildId, TABS_CONFIG.doomPanelLabel, TABS_CONFIG.doomPanelIcon)))
       .when(w?.buttons, (el) => el.child(button("minimize", w.platform === "windows" ? svg("mods/tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
         .child(button("maximize", w.platform === "windows" ? svg(`mods/tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
         .child(button("close-window", w.platform === "windows" ? svg("mods/tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))));

@@ -116,6 +116,7 @@ export function normalizePackConfig(raw) {
     systems: `${prefix}-systems`,
     arena: `${prefix}-arena`,
     arcade: "bomb-run",
+    doomScroll: "doom-scroll",
     tabs: `${prefix}-tabs`,
   };
 
@@ -220,6 +221,16 @@ export function normalizePackConfig(raw) {
       decks: arcadeDecks,
       art: requireObject(arcade, "art", "pack.arcade"),
       labels: requireObject(arcade, "labels", "pack.arcade"),
+    },
+    doomScroll: {
+      id: raw.doomScroll?.id ?? "doom-scroll",
+      modName: "doom-scroll",
+      title: raw.doomScroll?.title ?? "Doom Scroll",
+      sharedToggleKey: raw.doomScroll?.sharedToggleKey ?? `${prefix}.doom-scroll`,
+      toggleCommand: raw.doomScroll?.toggleCommand ?? "toggle-doom-scroll",
+      togglePaletteTitle: raw.doomScroll?.togglePaletteTitle ?? `${name}: Toggle Doom Scroll`,
+      togglePaletteWords: raw.doomScroll?.togglePaletteWords ?? "doom scroll tiktok reels shorts disable enable hide show top bar button",
+      tabIcon: raw.doomScroll?.tabIcon ?? "mods/doom-scroll/icon.svg",
     },
     tabs: {
       modTitle: raw.tabs?.modTitle ?? `${name} · Tabs`,

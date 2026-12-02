@@ -61,7 +61,7 @@ export function registerDocsTests(packRoot, pack) {
     assert(!exists("share"), "Keep only the root layout package so Herdr gallery does not list duplicates");
   });
 
-  test("installer works under /bin/sh and /bin/bash, backs up only matching files and validates all 7 mods", () => {
+  test("installer works under /bin/sh and /bin/bash, backs up only matching files and validates all 8 mods", () => {
     for (const shell of ["/bin/sh", "/bin/bash"]) {
       const temp = mkdtempSync(join(tmpdir(), `herdr-${pack.prefix}-install-`));
       try {
@@ -86,7 +86,7 @@ printf '%s %s\\n' "$1" "$2"
           env: { HOME: temp, HERDR_APP_HOME: app, PATH: `${bin}:/usr/bin:/bin` },
         });
         assert.equal(result.status, 0, `${shell}: ${result.stderr}`);
-        assert.equal(result.stdout.split("\n").filter((line) => line.startsWith("check ")).length, 7);
+        assert.equal(result.stdout.split("\n").filter((line) => line.startsWith("check ")).length, 8);
         assert(result.stdout.trim().endsWith(`${pack.docs.installSuccessLabel} layout installed and selected.`));
         for (const modName of Object.values(pack.mods)) {
           assert(existsSync(join(app, "mods", modName, "main.js")), modName);

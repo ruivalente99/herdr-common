@@ -95,7 +95,7 @@ test("normalizePackConfig rejects invalid configs with actionable errors", () =>
   assert.throws(() => normalizePackConfig({ ...sampleRaw, arcade: { ...sampleRaw.arcade, decks: sampleRaw.arcade.decks.slice(0, 2) } }), /8 decks/);
 });
 
-test("syncPack generates all 7 mods cleanly and checkPackSync detects drift and stale files", async () => {
+test("syncPack generates all 8 mods cleanly and checkPackSync detects drift and stale files", async () => {
   const dir = mkdtempSync(join(tmpdir(), "herdr-common-test-"));
   try {
     writeFileSync(join(dir, "pack.config.mjs"), `export default ${JSON.stringify(sampleRaw, null, 2)};\n`);
@@ -131,6 +131,8 @@ test("syncPack generates all 7 mods cleanly and checkPackSync detects drift and 
     assert(computed.has("layouts/sample.json"));
     assert(computed.has("mods/bomb-run/main.js"));
     assert(computed.has("mods/bomb-run/sprites/sapper.svg"));
+    assert(computed.has("mods/doom-scroll/main.js"));
+    assert(computed.has("mods/doom-scroll/native/doom-scroll-host.swift"));
     assert(computed.has("mods/sample-tabs/bomb-run-override.json"));
     assert(computed.has("mods/sample-tabs/bomb-run-override.js"));
   } finally {

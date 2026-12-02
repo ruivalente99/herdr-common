@@ -1,0 +1,19 @@
+{
+  "place": "none",
+  "title": "Doom Scroll",
+  "overlay": {
+    "kind": "dialog",
+    "width": 420,
+    "height": 740
+  },
+  "palette": [
+    {
+      "title": "Doom Scroll",
+      "command": "mod.open",
+      "args": {
+        "name": "doom-scroll"
+      },
+      "words": "tiktok reels shorts video feed doom scroll wait agent"
+    }
+  ]
+}

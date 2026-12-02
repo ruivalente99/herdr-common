@@ -1,5 +1,6 @@
 {
   "global": {
-    "ctrl-shift-g": "mod.open:bomb-run"
+    "ctrl-shift-g": "mod.open:bomb-run",
+    "ctrl-shift-d": "mod.open:doom-scroll"
   }
 }

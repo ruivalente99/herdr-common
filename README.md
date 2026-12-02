@@ -2,17 +2,15 @@
 
 Standalone **Bomb Run** Herdr community mod (`herdr-mod`) **and** shared layout/mod engine, sync CLI, and regression test suite for themed Herdr packs (`herdr-doomsday-heroes`, `herdr-star-wars`, `herdr-harry-potter`, and future themes).
 
-## Standalone Mod: Bomb Run (`mods/bomb-run/`)
+## Standalone Mods: Bomb Run & Doom Scroll (Herdr Gallery `herdr-mod`)
 
-This repository is also directly publishable to Herdr's **Community Mods** tab (topic `herdr-mod`, no `layouts/` folder):
+This repository publishes **two** standalone Herdr Community Mods (topic `herdr-mod`, no `layouts/` folder) and syncs both verbatim into every theme pack:
 
-- **[RECIPE.md](RECIPE.md)** — Herdr mod recipe brief
-- **[AGENT.md](AGENT.md)** — Guide for agents & layout authors on overriding Bomb Run's sprites, cast, decks, palette, and labels from any layout
-- **[preview.png](preview.png)** — Illustrated pixel-art preview
-- **[keys.json](keys.json)** — Optional `Ctrl+Shift+G` shortcut snippet (`mod.open:bomb-run`)
-- **[mods/bomb-run/](mods/bomb-run/)** — Complete standalone mod with 8 default pixel-art characters, 8 decks, sizzling bombs, plasma blasts, and runtime skin override support
+- **Bomb Run** (root package `./` + [mods/bomb-run/](mods/bomb-run/)) — Pixel-art Bomberman arcade game ([RECIPE.md](RECIPE.md), [AGENT.md](AGENT.md), [preview.png](preview.png), `Ctrl+Shift+G`) with 8 default characters, 8 decks, and runtime skin overrides
+- **Doom Scroll** (standalone package [doom-scroll/](doom-scroll/) + [mods/doom-scroll/](mods/doom-scroll/)) — Agent-gated vertical short-video companion for **TikTok**, **Instagram Reels**, and **YouTube Shorts** ([doom-scroll/RECIPE.md](doom-scroll/RECIPE.md), [doom-scroll/preview.png](doom-scroll/preview.png), [doom-scroll/keys.json](doom-scroll/keys.json), `Ctrl+Shift+D`) that docks beside Files / Changes / Bomb Run and unlocks strictly while an AI agent is actively working
+- **[keys.json](keys.json)** — Optional `Ctrl+Shift+G` (`bomb-run`) and `Ctrl+Shift+D` (`doom-scroll`) shortcuts
 
-Install standalone into `~/.config/herdr-app` by copying `mods/bomb-run/` and optionally merging `keys.json`, or ask your Herdr agent to add this mod from `RECIPE.md`.
+Install either mod standalone into `~/.config/herdr-app` by copying `mods/bomb-run/` or `doom-scroll/mods/doom-scroll/` (and optionally merging `keys.json`), or ask your Herdr agent to add it from `RECIPE.md` or `doom-scroll/RECIPE.md`.
 
 ## Shared Pack Engine & Sync CLI
 
@@ -20,8 +18,8 @@ Herdr runs every mod inside its own directory sandbox, and each theme repository
 
 `herdr-common` keeps **100% of the shared logic in one place**:
 
-- Standalone **`mods/bomb-run/`** arcade engine + default pixel art (synced verbatim into every pack)
-- All 6 shared theme mod engines (`agents`, `alerts`, `arena`, `status`, `systems`, `tabs`) — where `<prefix>-tabs` registers the pack's Bomb Run skin override (`mods/<prefix>-tabs/bomb-run-override.{js,json}` + `mods/<prefix>-tabs/arcade/`)
+- Standalone **`mods/bomb-run/`** arcade engine + default pixel art and **`mods/doom-scroll/`** agent-gated video companion (synced verbatim into every pack)
+- All 6 shared theme mod engines (`agents`, `alerts`, `arena`, `status`, `systems`, `tabs`) — where `<prefix>-tabs` wires **Files**, **Changes**, **Bomb Run**, and **Doom Scroll** in the top bar and registers the pack's Bomb Run skin override (`mods/<prefix>-tabs/bomb-run-override.{js,json}` + `mods/<prefix>-tabs/arcade/`)
 - `layouts/<layout>.json` layout template wiring `"mod": "bomb-run"` with `"override"` props
 - `install.sh` POSIX-safe installer template
 - Comprehensive ~90-test regression suite covering standalone Bomb Run, overrides, themes, contrast, sprites, arena, mini-battles, arcade mechanics, notifications, docs, installer, and sync drift
