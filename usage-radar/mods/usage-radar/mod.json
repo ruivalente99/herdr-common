@@ -1,0 +1,31 @@
+{
+  "place": "none",
+  "title": "Usage Radar",
+  "overlay": {
+    "kind": "window",
+    "width": 520,
+    "height": 660,
+    "key": "usage-radar",
+    "keep": true
+  },
+  "palette": [
+    {
+      "title": "Usage Radar — Spend & Tokens",
+      "command": "mod.open",
+      "args": {
+        "name": "usage-radar"
+      },
+      "words": "usage radar spend cost tokens budget claude codex gemini pi billing"
+    },
+    {
+      "title": "Usage Radar: Refresh Usage Scan",
+      "command": "usage-radar.refresh",
+      "words": "usage radar refresh rescan cost tokens"
+    },
+    {
+      "title": "Usage Radar: Cycle Period (Today / 5h / 7d / 30d)",
+      "command": "usage-radar.cycle-period",
+      "words": "usage radar period today 7d 30d window"
+    }
+  ]
+}

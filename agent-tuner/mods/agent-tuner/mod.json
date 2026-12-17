@@ -1,0 +1,56 @@
+{
+  "place": "none",
+  "title": "Agent Tuner",
+  "overlay": {
+    "kind": "window",
+    "width": 470,
+    "height": 580,
+    "key": "agent-tuner",
+    "keep": true
+  },
+  "palette": [
+    {
+      "title": "Agent Tuner — Model & Effort",
+      "command": "mod.open",
+      "args": {
+        "name": "agent-tuner"
+      },
+      "words": "agent tuner model effort thinking opus sonnet haiku codex gemini pi preset"
+    },
+    {
+      "title": "Agent Tuner: Preset Fast",
+      "command": "agent-tuner.preset-fast",
+      "words": "agent tuner fast cheap low effort haiku flash"
+    },
+    {
+      "title": "Agent Tuner: Preset Balanced",
+      "command": "agent-tuner.preset-balanced",
+      "words": "agent tuner balanced sonnet medium effort"
+    },
+    {
+      "title": "Agent Tuner: Preset Deep Think",
+      "command": "agent-tuner.preset-deep",
+      "words": "agent tuner deep opus high effort pro"
+    },
+    {
+      "title": "Agent Tuner: Effort Up",
+      "command": "agent-tuner.effort-up",
+      "words": "agent tuner effort increase thinking higher"
+    },
+    {
+      "title": "Agent Tuner: Effort Down",
+      "command": "agent-tuner.effort-down",
+      "words": "agent tuner effort decrease thinking lower"
+    },
+    {
+      "title": "Agent Tuner: Compact Context",
+      "command": "agent-tuner.compact",
+      "words": "agent tuner compact compress context"
+    },
+    {
+      "title": "Agent Tuner: Cycle Permission / Mode",
+      "command": "agent-tuner.cycle-mode",
+      "words": "agent tuner mode plan accept edits shift tab"
+    }
+  ]
+}

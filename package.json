@@ -14,8 +14,8 @@
     "./test": "./test/run-pack-tests.mjs"
   },
   "scripts": {
-    "test": "node --test test/common.test.mjs test/bomb-run.test.mjs test/doom-scroll.test.mjs",
-    "build:art": "python3 tools/build-bomb-run-art.py --preview bomb-run/preview.png && python3 tools/build-doom-scroll-preview.py --output doom-scroll/preview.png",
+    "test": "node --test test/common.test.mjs test/bomb-run.test.mjs test/doom-scroll.test.mjs test/usage-radar.test.mjs test/agent-tuner.test.mjs",
+    "build:art": "python3 tools/build-bomb-run-art.py --preview bomb-run/preview.png && python3 tools/build-doom-scroll-preview.py --output doom-scroll/preview.png && python3 tools/build-usage-radar-preview.py --output usage-radar/preview.png && python3 tools/build-agent-tuner-preview.py --output agent-tuner/preview.png",
     "sync:all": "node ./bin/herdr-pack.mjs sync --all",
     "check:all": "node ./bin/herdr-pack.mjs check --all",
     "test:all": "node ./bin/herdr-pack.mjs test --all",

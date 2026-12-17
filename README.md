@@ -1,12 +1,12 @@
 # herdr-common
 
-Two standalone Herdr Community Mods (`herdr-mod`) **plus** the shared layout/mod engine, sync CLI, and regression test suite powering themed Herdr packs (`herdr-doomsday-heroes`, `herdr-star-wars`, `herdr-harry-potter`, and future themes).
+Four standalone Herdr Community Mods (`herdr-mod`) **plus** the shared layout/mod engine, sync CLI, and regression test suite powering themed Herdr packs (`herdr-doomsday-heroes`, `herdr-star-wars`, `herdr-harry-potter`, and future themes).
 
 ---
 
 ## Standalone Mods (Herdr Gallery `herdr-mod`)
 
-Each mod lives in its own self-contained top-level folder (`bomb-run/` and `doom-scroll/`) following the Herdr Gallery multi-mod layout — ready to install directly into `~/.config/herdr-app` or discover from `herdr.dev/mods`.
+Each mod lives in its own self-contained top-level folder (`bomb-run/`, `doom-scroll/`, `usage-radar/`, and `agent-tuner/`) following the Herdr Gallery multi-mod layout — ready to install directly into `~/.config/herdr-app` or discover from `herdr.dev/mods`.
 
 ### 1. Bomb Run — [`bomb-run/`](bomb-run/)
 
@@ -42,7 +42,43 @@ cp -R doom-scroll/mods/doom-scroll ~/.config/herdr-app/mods/doom-scroll
 herdr-app check ~/.config/herdr-app/mods/doom-scroll
 ```
 
-> Or simply point your Herdr agent at [`bomb-run/RECIPE.md`](bomb-run/RECIPE.md) or [`doom-scroll/RECIPE.md`](doom-scroll/RECIPE.md) to install and optionally dock either mod into your active layout.
+> Or simply point your Herdr agent at [`bomb-run/RECIPE.md`](bomb-run/RECIPE.md), [`doom-scroll/RECIPE.md`](doom-scroll/RECIPE.md), [`usage-radar/RECIPE.md`](usage-radar/RECIPE.md), or [`agent-tuner/RECIPE.md`](agent-tuner/RECIPE.md) to install and optionally dock any mod into your active layout.
+
+---
+
+### 3. Usage Radar — [`usage-radar/`](usage-radar/)
+
+![Usage Radar](usage-radar/preview.png)
+
+A zero-API-key spend & token analytics dashboard for Herdr (`Ctrl+Shift+U` or Command Palette → **Usage Radar — Spend & Tokens**). Scans your local **Claude Code**, **Codex**, **Pi**, and **Gemini CLI** session transcripts to track Today / 5h Window / 7-Day / 30-Day spend, 5-hour burn rate, cache-hit ratio, 7-day trend bars, top Models / Projects / Providers, and a configurable **Daily Budget Guard** (plus a compact status-bar pill mode).
+
+- **Recipe & Docs:** [`usage-radar/RECIPE.md`](usage-radar/RECIPE.md)
+- **Shortcut:** [`usage-radar/keys.json`](usage-radar/keys.json) (`Ctrl+Shift+U`)
+- **Mod source:** [`usage-radar/mods/usage-radar/`](usage-radar/mods/usage-radar/)
+
+```sh
+# Install Usage Radar standalone into Herdr
+cp -R usage-radar/mods/usage-radar ~/.config/herdr-app/mods/usage-radar
+herdr-app check ~/.config/herdr-app/mods/usage-radar
+```
+
+---
+
+### 4. Agent Tuner — [`agent-tuner/`](agent-tuner/)
+
+![Agent Tuner](agent-tuner/preview.png)
+
+A live model, effort/thinking, and preset switcher for Herdr (`Ctrl+Shift+M` or Command Palette → **Agent Tuner — Model & Effort**). Auto-detects the focused agent provider (**Claude Code**, **Codex**, **Antigravity**, **Pi**, **Gemini CLI**, **OpenCode**) and dispatches 1-click **Fast / Balanced / Deep / Max** presets, model switches, effort steps, `/compact`, and mode cycles to either the focused agent or every agent of that provider in the active Space (plus OpenDeck trigger commands and a compact status-bar pill).
+
+- **Recipe & Docs:** [`agent-tuner/RECIPE.md`](agent-tuner/RECIPE.md)
+- **Shortcut:** [`agent-tuner/keys.json`](agent-tuner/keys.json) (`Ctrl+Shift+M`)
+- **Mod source:** [`agent-tuner/mods/agent-tuner/`](agent-tuner/mods/agent-tuner/)
+
+```sh
+# Install Agent Tuner standalone into Herdr
+cp -R agent-tuner/mods/agent-tuner ~/.config/herdr-app/mods/agent-tuner
+herdr-app check ~/.config/herdr-app/mods/agent-tuner
+```
 
 ---
 
@@ -63,6 +99,18 @@ herdr-common/
 │   ├── keys.json                   # Optional Ctrl+Shift+D binding
 │   └── mods/doom-scroll/           # Runtime mod (JS, SVG icons, Swift helper)
 │
+├── usage-radar/                    # Standalone Herdr Gallery mod package
+│   ├── RECIPE.md                   # Gallery card & installation spec
+│   ├── preview.png                 # 1040×640 spend & token dashboard poster
+│   ├── keys.json                   # Optional Ctrl+Shift+U binding
+│   └── mods/usage-radar/           # Runtime mod (JS, local session scanner.py)
+│
+├── agent-tuner/                    # Standalone Herdr Gallery mod package
+│   ├── RECIPE.md                   # Gallery card & installation spec
+│   ├── preview.png                 # 1040×640 model & effort switcher poster
+│   ├── keys.json                   # Optional Ctrl+Shift+M binding
+│   └── mods/agent-tuner/           # Runtime mod (JS, multi-provider tuner)
+│
 ├── src/                            # Shared theme-pack engine & sync compiler
 │   ├── sync.mjs                    # Generates mods, layout JSON, and install.sh
 │   ├── schema.mjs                  # Pack config normalizer & validator
@@ -73,7 +121,9 @@ herdr-common/
 │
 ├── tools/
 │   ├── build-bomb-run-art.py       # Deterministic Bomb Run sprites, art & preview builder
-│   └── build-doom-scroll-preview.py# Deterministic Doom Scroll preview poster builder
+│   ├── build-doom-scroll-preview.py# Deterministic Doom Scroll preview poster builder
+│   ├── build-usage-radar-preview.py# Deterministic Usage Radar preview poster builder
+│   └── build-agent-tuner-preview.py# Deterministic Agent Tuner preview poster builder
 │
 └── test/                           # Unit & pack regression test suites
 ```
